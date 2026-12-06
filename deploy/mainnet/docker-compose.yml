@@ -1,0 +1,33 @@
+# Caloud (privileged Git app, git_path deploy/mainnet). P2P 8017 TCP/UDP is published on the
+# host for bootnode and relay; the explorer (8080) and JSON-RPC (8545) go through bind_domain.
+services:
+  node:
+    build:
+      context: ../..
+      dockerfile: deploy/mainnet/Dockerfile
+    image: boltchain-mainnet:local
+    restart: unless-stopped
+    environment:
+      BOLT_BENEFICIARY: ${BOLT_BENEFICIARY:-}
+      BOLT_MINING_THREADS: ${BOLT_MINING_THREADS:-2}
+      BOLT_RANDOMX_FAST: ${BOLT_RANDOMX_FAST:-1}
+      BOLT_BOOTNODES: ${BOLT_BOOTNODES:-}
+      BOLT_EXTRA_ARGS: ${BOLT_EXTRA_ARGS:-}
+      RUST_LOG: ${RUST_LOG:-info,libmdbx=warn,libp2p=warn}
+    ports:
+      - "8017:8017/tcp"
+      - "8017:8017/udp"
+    expose:
+      - "8080"
+      - "8545"
+      - "9017"
+    volumes:
+      - boltchain-mainnet:/data
+    ulimits:
+      nofile:
+        soft: 1048576
+        hard: 1048576
+    stop_grace_period: 60s
+
+volumes:
+  boltchain-mainnet:
