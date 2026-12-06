@@ -9,12 +9,43 @@ Boltchain 是一條相容 EVM（Osaka）的公開鏈，區塊與資料都存放�
 
 兩個市場都讓「有機器、沒有 BOLT」的人也能加入：註冊可以只簽名、由別人代送；押金從收入中逐步累積，不必先付。
 
+- 正式鏈（chain 8017）：[`docs/mainnet.md`](docs/mainnet.md)，瀏覽器 <https://boltchain.cafeca.io>
+- 公開測試網（chain 8018）：[`docs/testnet.md`](docs/testnet.md)，瀏覽器 <http://211.22.118.149:8080/>
 - 設計決策紀錄：[`docs/adr/`](docs/adr/)
 - 里程碑進度：[`docs/milestones.md`](docs/milestones.md)
-- 公開測試網（chain 8018）：[`docs/testnet.md`](docs/testnet.md)，瀏覽器 <http://211.22.118.149:8080/>
 - 開發方案：<https://claude.ai/code/artifact/cd491a00-a0a2-4e92-92f3-205aa77d55c5>
 
-> 目前是測試網階段。主網尚未上線，合約與參數在外部稽核前仍可能調整。
+> 正式鏈於 2026-12-07 00:00（UTC+8）上線，從挖礦階段開始。外部稽核尚未完成；系統合約不可升級，發現問題只能以硬分叉修正。
+
+## 正式鏈與測試鏈
+
+兩條鏈用同一個執行檔，**由 `--genesis` 指定的檔案決定加入哪一條**。設定不要混用：
+
+| 項目 | 正式鏈（主網） | 測試鏈（公開測試網） |
+| --- | --- | --- |
+| Chain ID | **8017** | **8018** |
+| genesis 檔 | [`genesis/mainnet.json`](genesis/mainnet.json) | [`genesis/testnet.json`](genesis/testnet.json) |
+| genesis 區塊雜湊 | `0xd24b18c68906f226a0546842bb43716b701642b0a9120dbba6119c7eb37c9336` | `0x0dd221dfcc1a212819e50717e4700e464cd0bf61065df9ed1c624c426ce162bb` |
+| 開始時間 | 2026-12-07 00:00（UTC+8） | 2026-09-26 18:00（UTC+8） |
+| BOLT | 有實際價值 | 測試用，沒有價值；測試網可能重置 |
+| epoch | 14,400 個 slot（挖礦約 2 天、PoS 約 1 天） | 600 個 slot（挖礦約 2 小時、PoS 約 1 小時） |
+| 委員會 | 512 席 | 64 席 |
+| 階段 B 門檻 | 32 位驗證者、共 100 萬 BOLT、連續 14 個 epoch | 8 位、共 2 萬 BOLT、連續 3 個 epoch |
+| PoS 門檻 | 128 位驗證者、共 1,000 萬 BOLT、連續 14 個 epoch | 16 位、共 10 萬 BOLT、連續 3 個 epoch |
+| 歷史保留窗口 | 7 個 epoch | 3 個 epoch |
+| 系統合約 | genesis 起全部都有 | `swarm`（第 2401 塊）、`tee`（第 233401 塊）硬分叉加入 |
+| Uniswap v4、存證證書合約 | 沒有部署 | 有 |
+| 加入網路 | `--mainnet-bootnodes`（`/dnsaddr/node001`–`node009.cafeca.io`） | `--bootnode /ip4/211.22.118.149/udp/8017/quic-v1/p2p/12D3KooWCFZiVi5pkzNA83AZqaUevCbi5fYULiEGtmz8FSvMuhDo` |
+| 區塊鏈瀏覽器 | <https://boltchain.cafeca.io> | <http://211.22.118.149:8080/> |
+| 公開 JSON-RPC | 尚未提供，請連自己的節點 | `http://211.22.118.149:8545` |
+| 驗證者金鑰 | 必須加密（EIP-2335），拒絕未加密檔案 | 可用未加密檔案（`--plain`） |
+| MetaMask 網路名稱 | `Boltchain` | `Boltchain Testnet` |
+| 建議的資料目錄 | `~/.boltchain/` | `~/.boltchain-testnet/` |
+| 完整說明 | [`docs/mainnet.md`](docs/mainnet.md) | [`docs/testnet.md`](docs/testnet.md) |
+
+- 錢包地址在兩條鏈上相同，但餘額與交易各自獨立；交易帶有 chain id，不能在另一條鏈上重送。
+- 同一台機器同時跑兩條鏈時，資料目錄、P2P 埠（`--p2p-port`，預設 8017）、`--rpc` 與 `--metrics` 的埠都要分開。資料目錄不能共用。
+- 不要把測試網的驗證者金鑰或錢包拿到正式鏈上使用：測試網的檔案常是未加密的，請在正式鏈重新產生。
 
 ## 儲存租賃：SwarmStorage
 
@@ -135,7 +166,8 @@ boltchain lease verify 1 && boltchain lease deliver 1 --file api-key.txt
 | 內建區塊鏈瀏覽器（繁中 / 英文） | 完成；「網路」頁顯示線上節點的軟體版本與國家分布 |
 | 存證與託管證據驗證（瀏覽器 `/verify`，ADR 0015） | 完成 |
 | 存證證書：上傳檔案、CAFECA 付款、證書代碼與認證標章（ADR 0016） | 完成 |
-| 公開測試網（4 節點、8 位驗證者）、Uniswap v4 | 運行中 |
+| **正式鏈（chain 8017）** | **2026-12-07 上線**，挖礦階段 |
+| 公開測試網（6 節點、16 位驗證者，PoS）、Uniswap v4 | 運行中 |
 | **TEE Agent 租用** | **第一期軟體完成**：`EnclaveLease`、`TdxVerifier`、`TeeCollateral`、`ImageRegistry`、`LimitedWallet`、`bolt-attest`、TPM 驗證小組、`enclave` / `lease` / `image` / `collateral` 命令列、瀏覽器頁面；`bolt-art` 映像待實機確認 |
 
 ## 剩餘工作
@@ -149,7 +181,7 @@ boltchain lease verify 1 && boltchain lease deliver 1 --file api-key.txt
    - 第二期：保管小組（租用者離線也能自動搬家）、SEV-SNP；第三期：GPU 機密運算
 3. **SwarmStorage 補強**：刪除已結束委託的資料、依金額加權抽查、提供者拒收、副本分散到不同機器
 4. **網路與維運**（M6）：測試網觀察一週（含 PoS 轉換與外部節點）、Helia 停止送 want 的問題、修剪改成事件驅動、簽名發布與自動更新、可重現建置、樹莓派 7 天基準
-5. **主網前**：外部稽核、參數定案（以 BOLT 計價的各種門檻與押金）、bug bounty、主網 genesis 與 bootstrap 節點；Uniswap v4 主網授權（BUSL-1.1）
+5. **正式鏈上線後**：外部稽核、bug bounty、bootstrap 節點的 DNS 記錄（`_dnsaddr.node001`–`node009.cafeca.io`）、公開 JSON-RPC、簽名發布；Uniswap v4 主網授權（BUSL-1.1）
 
 ## 快速開始
 
@@ -160,20 +192,22 @@ cargo run --release -p boltchain -- bench           # 區塊執行基準
 (cd contracts && npm ci && node build.mjs)           # 重新編譯系統合約（產物已提交在 contracts/out）
 ```
 
-devnet 的使用方式（MetaMask、Foundry）見 [`docs/devnet.md`](docs/devnet.md)；加入公開測試網見 [`docs/testnet.md`](docs/testnet.md)。
+devnet 的使用方式（MetaMask、Foundry）見 [`docs/devnet.md`](docs/devnet.md)；加入正式鏈見 [`docs/mainnet.md`](docs/mainnet.md)，加入公開測試網見 [`docs/testnet.md`](docs/testnet.md)。
 
 ### 沒有 BOLT，只有一台機器
 
+以下是正式鏈的指令。要在測試鏈上試，把 `genesis/mainnet.json` 換成 `genesis/testnet.json`、`--mainnet-bootnodes` 換成上表測試鏈的 `--bootnode`，資料目錄改用 `~/.boltchain-testnet`。
+
 ```sh
-boltchain wallet new --out me.json
+boltchain wallet new --out ~/.boltchain/wallet.json
 # 1. 挖礦（挖礦階段）：區塊獎勵直接記到你的地址
-boltchain mine --genesis genesis/testnet.json --datadir data --beneficiary <地址>
+boltchain mine --genesis genesis/mainnet.json --mainnet-bootnodes --datadir ~/.boltchain/data --beneficiary <地址>
 # 2. 成為存儲提供者：只簽名，交給任何人代送
-boltchain wallet storage-register --wallet me.json --node-key data/node.key --signed
-boltchain validator --genesis genesis/testnet.json --datadir data --storage-account <地址>
+boltchain wallet storage-register --wallet ~/.boltchain/wallet.json --node-key ~/.boltchain/data/node.key --signed
+boltchain validator --genesis genesis/mainnet.json --mainnet-bootnodes --datadir ~/.boltchain/data --storage-account <地址>
 # 3. 有了 BOLT 之後：質押成為驗證者（至少 64 BOLT），或開放儲存報價
-boltchain wallet stake --wallet me.json --key validator-key.json --amount 64
-boltchain storage offer --wallet me.json --id <提供者 id> --capacity 102400 --price 0.2
+boltchain wallet stake --wallet ~/.boltchain/wallet.json --key validator-key.json --amount 64
+boltchain storage offer --wallet ~/.boltchain/wallet.json --id <提供者 id> --capacity 102400 --price 0.2
 ```
 
 ### 本地挖礦鏈（從 PoW 切換到 PoS）

@@ -3,6 +3,8 @@
 測試網從 2026-09-25 開始運作。它和主網走同一條路：先用 RandomBOLT 挖礦，質押夠多後由委員會確認檢查點（階段 B），再切換到 PoS。
 測試幣只能靠挖礦取得，沒有水龍頭，也沒有創世分配。
 
+> 這是**測試鏈（chain 8018）**的說明。正式鏈（chain 8017，2026-12-07 上線）見 [`mainnet.md`](mainnet.md)，兩者的設定對照見根目錄 [`README.md`](../README.md#正式鏈與測試鏈)。測試鏈的指令一律用 `genesis/testnet.json` 與下方的 `--bootnode`，不要加 `--mainnet-bootnodes`。
+
 測試網的目的是讓問題在真實網路上浮現。遇到任何異常，請到 GitHub 開 issue，並附上節點日誌與 `/health` 的輸出。
 
 ## 網路參數
@@ -10,7 +12,7 @@
 | 項目 | 值 |
 | --- | --- |
 | Chain ID | 8018 |
-| genesis | [`genesis/testnet.json`](../genesis/testnet.json)，區塊雜湊 `0x4036621660f1990718ec2c59c821657ac17b91a4fa620a654e0c9bc8db137a99` |
+| genesis | [`genesis/testnet.json`](../genesis/testnet.json)，區塊雜湊 `0x0dd221dfcc1a212819e50717e4700e464cd0bf61065df9ed1c624c426ce162bb`（2026-09-26 重新開始後） |
 | 代幣 | BOLT（測試用，沒有價值） |
 | 挖礦 | RandomBOLT，目標 12 秒一塊，ASERT 半衰期 1 小時 |
 | epoch | 600 塊（挖礦階段約 2 小時；PoS 階段 6 秒一塊，約 1 小時） |
@@ -27,7 +29,7 @@
 | Bootnode（TCP） | `/ip4/211.22.118.149/tcp/8017/p2p/12D3KooWCFZiVi5pkzNA83AZqaUevCbi5fYULiEGtmz8FSvMuhDo` |
 | JSON-RPC | `http://211.22.118.149:8545` |
 | 區塊鏈瀏覽器 | `http://211.22.118.149:8080/`（繁體中文與英文） |
-| 存證 | `https://boltchain.cafeca.io/verify`：建立證書（CAFECA 付款）、以代碼查詢證書、上傳檔案比對；證明檔驗證在頁尾的「進階」 |
+| 存證 | `http://211.22.118.149:8080/verify`：以代碼查詢證書、上傳檔案比對；證明檔驗證在頁尾的「進階」。建立證書需要 HTTPS，`https://boltchain.cafeca.io` 已改為正式鏈的瀏覽器 |
 | IPFS 閘道 | `http://211.22.118.149:8080/ipfs/<cid>?format=car`、`http://211.22.118.149:8080/history/epoch/<n>.car` |
 
 MetaMask：新增網路。網路名稱填 `Boltchain Testnet`，RPC 填 `http://211.22.118.149:8545`，Chain ID 填 `8018`，貨幣符號填 `BOLT`。
@@ -161,7 +163,7 @@ $B validator --genesis genesis/testnet.json --datadir ~/.boltchain-testnet/data2
 
 - 瀏覽器的「網路」頁列出線上節點的版本與國家（r40 起；每個節點每 10 分鐘廣播一次心跳，舊版節點只在與瀏覽器節點直接連線時才會出現）。
 
-- 執行中的版本：`https://boltchain.cafeca.io/api/status` 的 `version`（如 `boltchain/v0.1.0-1a2b3c4`），或 `boltchain --version`。
+- 執行中的版本：`http://211.22.118.149:8080/api/status` 的 `version`（如 `boltchain/v0.1.0-1a2b3c4`），或 `boltchain --version`。
 - `curl 127.0.0.1:9017/health`：高度、階段、peer 數、最終區塊、快照高度。
 - `curl 127.0.0.1:9017/metrics`：Prometheus 格式，包括匯入、重組、被拒提案、Bitswap、抽查、修剪等計數。
 - 回報問題時請附上：`/health` 輸出、日誌中的 `WARN` 與 `ERROR`、作業系統與 CPU、網路環境（是否在 NAT 後面）。

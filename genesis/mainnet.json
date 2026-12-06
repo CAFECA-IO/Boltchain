@@ -1,0 +1,19 @@
+{
+  "config": {
+    "chainId": 8017,
+    "slotSeconds": 6,
+    "epochSlots": 14400,
+    "committeeSize": 512,
+    "gasLimit": 30000000,
+    "minBaseFeeWei": 10000000,
+    "pow": {
+      "algorithm": "randombolt",
+      "initialDifficulty": "0x40000",
+      "blockSeconds": 12,
+      "halfLifeSeconds": 3600
+    }
+  },
+  "timestamp": 1796572800,
+  "extraData": "0x426f6c74636861696e",
+  "alloc": {}
+}
